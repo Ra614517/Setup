@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARK ELO - Downloads</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --purple-main: #9d00ff;
+            --purple-glow: #b64dff;
+            --bg-dark: #020205;
+            --card-bg: rgba(10, 10, 15, 0.9);
+            --success: #00ff88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden; position: relative;
+        }
+
+        /* --- ✨ BACKGROUND Bubbles --- */
+        .bubbles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .bubble {
+            position: absolute; list-style: none; display: block;
+            background: rgba(157, 0, 255, 0.12); border-radius: 50%;
+            bottom: -150px; animation: animate 15s linear infinite;
+        }
+        @keyframes animate {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-1200px) scale(1.5); opacity: 0; }
+        }
+
+        /* --- ⏳ INITIAL LOADING SCREEN --- */
+        #mainLoader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .load-circle {
+            width: 80px; height: 80px;
+            border: 4px solid #111; border-top: 4px solid var(--purple-main);
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+            box-shadow: 0 0 25px var(--purple-main);
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .load-text { margin-top: 25px; font-weight: 800; font-size: 1.2rem; letter-spacing: 3px; color: var(--purple-main); }
+
+        /* --- 🏛️ HEADER --- */
+        header { margin-top: 50px; text-align: center; z-index: 10; padding: 0 20px; }
+        .brand { font-size: 32px; font-weight: 800; letter-spacing: 2px; }
+        .brand span { color: var(--purple-main); text-shadow: 0 0 15px var(--purple-main); }
+        .subtitle { font-size: 9px; color: #555; letter-spacing: 5px; text-transform: uppercase; margin-top: 5px; }
+
+        /* --- 🃏 CARDS --- */
+        .container { display: flex; flex-direction: column; gap: 20px; width: 92%; max-width: 500px; margin: 40px 0 60px 0; z-index: 10; }
+        .dl-card {
+            background: var(--card-bg); backdrop-filter: blur(20px);
+            padding: 30px 20px; border-radius: 20px;
+            border: 1px solid rgba(157, 0, 255, 0.2);
+            text-align: center; transition: 0.3s;
+            position: relative; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .icon-box {
+            width: 60px; height: 60px; background: rgba(157, 0, 255, 0.1);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; font-size: 26px; color: var(--purple-main);
+            border: 1px solid rgba(157, 0, 255, 0.2);
+            animation: iconFloat 3s infinite ease-in-out;
+        }
+        @keyframes iconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        h3 { font-size: 20px; margin-bottom: 8px; letter-spacing: 1px; color: #fff; }
+        .desc-box { background: rgba(0, 0, 0, 0.3); padding: 12px; border-radius: 12px; margin-bottom: 20px; border: 1px dashed rgba(157, 0, 255, 0.3); }
+        .desc { font-size: 11px; color: #aaa; line-height: 1.6; text-align: left; }
+        .tag { font-size: 9px; padding: 3px 8px; border-radius: 5px; background: rgba(157, 0, 255, 0.2); color: var(--purple-glow); font-weight: 600; margin: 0 5px; }
+
+        .dl-btn {
+            display: block; width: 100%; padding: 14px;
+            background: #0a0a0f; border: 1px solid var(--purple-main);
+            color: white; border-radius: 12px; font-weight: 800;
+            cursor: pointer; font-size: 14px; letter-spacing: 1px;
+            transition: 0.3s; box-shadow: 0 0 15px rgba(157, 0, 255, 0.2);
+        }
+        .dl-btn:hover { background: var(--purple-main); }
+
+        .progress-container { width: 100%; height: 5px; background: #000; border-radius: 10px; margin-top: 15px; display: none; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--purple-main), var(--success)); transition: 0.1s; }
+
+        .logout-btn { position: fixed; top: 15px; right: 15px; background: rgba(255, 50, 50, 0.1); color: #ff5555; border: 1px solid #ff5555; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 700; z-index: 100; }
+    </style>
+</head>
+<body>
+
+    <div id="mainLoader">
+        <div class="load-circle"></div>
+        <div class="load-text" id="loadPerc">0%</div>
+    </div>
+
+    <button class="logout-btn" onclick="logout()"><i class="fas fa-power-off"></i> EXIT</button>
+    <ul class="bubbles" id="bubblesContainer"></ul>
+
+    <header>
+        <div class="brand">DARK <span>ELO</span></div>
+        <div class="subtitle">Premium Mobile Cheats</div>
+    </header>
+
+    <div class="container">
+        <div class="dl-card">
+            <div class="icon-box"><i class="fas fa-crosshairs"></i></div>
+            <h3>BODY HS</h3>
+            <div style="margin-bottom:10px;"><span class="tag">ANTIBAN</span><span class="tag">V3</span></div>
+            <div class="desc-box"><p class="desc">Premium Body HS for main account. Fully safe.</p></div>
+            <div class="dl-btn" onclick="startDownload(this, 'BODY_HS')">GET FILE V3</div>
+            <div class="progress-container"><div class="progress-bar"></div></div>
+        </div>
+
+        <div class="dl-card">
+            <div class="icon-box"><i class="fas fa-bolt"></i></div>
+            <h3>DRAG HS</h3>
+            <div style="margin-bottom:10px;"><span class="tag">AUTO-AIM</span></div>
+            <div class="desc-box"><p class="desc">High stability auto-drag headshot file.</p></div>
+            <div class="dl-btn" onclick="startDownload(this, 'DRAG_HS')">GET FILE V3</div>
+            <div class="progress-container"><div class="progress-bar"></div></div>
+        </div>
+
+        <div class="dl-card">
+            <div class="icon-box"><i class="fas fa-magic"></i></div>
+            <h3>MAGIC BULLET</h3>
+            <div style="margin-bottom:10px;"><span class="tag">BRUTAL</span></div>
+            <div class="desc-box"><p class="desc">Tracking bullets system for fast kills.</p></div>
+            <div class="dl-btn" onclick="startDownload(this, 'MAGIC')">GET FILE V3</div>
+            <div class="progress-container"><div class="progress-bar"></div></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, get } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+        // Loader Fix
+        let count = 0;
+        let loader = setInterval(() => {
+            count += Math.floor(Math.random() * 20);
+            if(count > 100) count = 100;
+            document.getElementById('loadPerc').innerText = count + "%";
+            if(count === 100) {
+                clearInterval(loader);
+                setTimeout(() => { 
+                    document.getElementById('mainLoader').style.opacity = '0'; 
+                    setTimeout(() => document.getElementById('mainLoader').style.display = 'none', 500); 
+                }, 300);
+            }
+        }, 120);
+
+        // Download Logic
+        window.startDownload = async (btn, type) => {
+            const card = btn.parentElement;
+            const pContainer = card.querySelector('.progress-container');
+            const pBar = card.querySelector('.progress-bar');
+            
+            btn.style.pointerEvents = 'none';
+            btn.innerHTML = '<i class="fas fa-sync fa-spin"></i> FETCHING...';
+            
+            try {
+                const snapshot = await get(ref(db, 'cheat_links/'));
+                const links = snapshot.val();
+                let realLink = "";
+
+                if(type === 'BODY_HS') realLink = links.body_hs;
+                else if(type === 'DRAG_HS') realLink = links.drag_hs;
+                else if(type === 'MAGIC') realLink = links.magic_bullet;
+
+                if(!realLink) {
+                    alert("Admin has not added a link yet!");
+                    btn.innerHTML = "GET FILE V3";
+                    btn.style.pointerEvents = 'auto';
+                    return;
+                }
+
+                pContainer.style.display = 'block';
+                let width = 0;
+                let interval = setInterval(() => {
+                    width += Math.random() * 5;
+                    if(width >= 100) {
+                        width = 100;
+                        clearInterval(interval);
+                        pBar.style.width = '100%';
+                        btn.innerHTML = '<i class="fas fa-check"></i> READY!';
+                        window.location.href = realLink; 
+
+                        setTimeout(() => {
+                            btn.innerHTML = "GET FILE V3";
+                            btn.style.pointerEvents = 'auto';
+                            pContainer.style.display = 'none';
+                            pBar.style.width = '0%';
+                        }, 4000);
+                    } else {
+                        pBar.style.width = width + '%';
+                        btn.innerHTML = `LOADING ${Math.floor(width)}%`;
+                    }
+                }, 100);
+
+            } catch (error) {
+                alert("Database Error: " + error.message);
+                btn.innerHTML = "GET FILE V3";
+                btn.style.pointerEvents = 'auto';
+            }
+        };
+
+        window.logout = () => { localStorage.removeItem("isLoggedIn"); window.location.href = "login.html"; };
+
+        // Bubbles
+        const container = document.getElementById('bubblesContainer');
+        for(let i=0; i<12; i++) {
+            let b = document.createElement('li'); b.className = 'bubble';
+            let s = Math.random() * 40 + 20; b.style.width = s + 'px'; b.style.height = s + 'px';
+            b.style.left = Math.random() * 100 + '%'; b.style.animationDelay = Math.random() * 5 + 's';
+            container.appendChild(b);
+        }
+    </script>
+</body>
+</html>
